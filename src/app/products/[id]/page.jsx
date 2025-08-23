@@ -1,53 +1,55 @@
+// app/products/[id]/page.jsx
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-export default function ProductDetail() {
+export default function ProductDetails() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!id) return;
-
-    const fetchProduct = async () => {
+    async function fetchProduct() {
       try {
-        const response = await fetch("/products.json");
-        const products = await response.json();
-        const found = products.find((p) => p.id === id);
-        setProduct(found);
-      } catch (error) {
-        console.error("Error fetching product:", error);
+        const res = await fetch(`/api/products/${id}`);
+        const data = await res.json();
+        setProduct(data);
+      } catch (err) {
+        console.error("Failed to fetch product:", err);
       } finally {
         setLoading(false);
       }
-    };
+    }
 
-    fetchProduct();
+    if (id) fetchProduct();
   }, [id]);
 
-  if (loading) return <p className="text-center text-gray-500 dark:text-gray-400">Loading product details...</p>;
-  if (!product) return <p className="text-center text-red-500 dark:text-red-400">Product not found.</p>;
+  if (loading) {
+    return <p className="text-center py-10">Loading product...</p>;
+  }
+
+  if (!product || product.error) {
+    return <p className="text-center py-10 text-red-500">Product not found</p>;
+  }
 
   return (
-    <div className="max-w-3xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 flex flex-col lg:flex-row gap-6">
-        <div className="w-full lg:w-1/2 h-64 overflow-hidden rounded-md">
-          <img
-            src={product.image}
-            alt={product.name}
-            className="object-cover w-full h-full"
-          />
-        </div>
-        <div className="flex-1">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-4">
-            {product.name}
-          </h2>
-          <p className="text-gray-700 dark:text-gray-300 mb-4">
-            {product.description}
-          </p>
-          <p className="text-xl font-semibold text-gray-800 dark:text-gray-200">
+    <div className="max-w-4xl mx-auto p-6">
+      <Link href="/products" className="text-blue-500 underline">
+        ← Back to Products
+      </Link>
+
+      <div className="bg-white text-black shadow-md rounded-lg overflow-hidden mt-6">
+        <img
+          src={product.image}
+          alt={product.name}
+          className="w-full h-64 object-cover"
+        />
+        <div className="p-6">
+          <h1 className="text-3xl font-bold">{product.name}</h1>
+          <p className="text-gray-700 mt-4">{product.description}</p>
+          <p className="text-xl font-semibold text-green-600 mt-6">
             {product.price}
           </p>
         </div>
